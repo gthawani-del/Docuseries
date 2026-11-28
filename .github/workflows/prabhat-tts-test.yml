@@ -1,0 +1,48 @@
+name: Prabhat neural TTS smoke test
+on:
+  pull_request:
+    types: [opened, synchronize, reopened]
+    branches: [main]
+    paths: ['.github/workflows/prabhat-tts-test.yml']
+permissions:
+  contents: read
+jobs:
+  smoke:
+    if: github.head_ref == 'test/prabhat-word-sync'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - run: python -m pip install edge-tts
+      - name: Generate voice and measured word boundaries
+        shell: bash
+        run: |
+          mkdir -p output
+          python - <<'PY'
+          import asyncio, json, pathlib, importlib.metadata, hashlib, subprocess
+          import edge_tts
+          out = pathlib.Path("output")
+          async def main():
+              words = []
+              mp3 = out / "sample.mp3"
+              voice = "en-IN-PrabhatNeural"
+              text = "Behind every number, there is a story. But who is checking where the money comes from?"
+              with mp3.open("wb") as f:
+                  async for chunk in edge_tts.Communicate(text, voice, rate="-5%", boundary="WordBoundary").stream():
+                      if chunk["type"] == "audio":
+                          f.write(chunk["data"])
+                      elif chunk["type"] == "WordBoundary":
+                          words.append({"text": chunk["text"], "start": chunk["offset"] / 10000000, "end": (chunk["offset"] + chunk["duration"]) / 10000000})
+              assert mp3.stat().st_size > 1000 and len(words) > 5, "No real speech or word metadata"
+              subprocess.run(["ffmpeg","-v","error","-y","-i",str(mp3),"-ar","24000","-ac","1","-c:a","pcm_s16le",str(out/"sample.wav")], check=True)
+              (out/"words.json").write_text(json.dumps({"voice":voice,"edge_tts":importlib.metadata.version("edge-tts"),"words":words,"sha256":hashlib.sha256((out/"sample.wav").read_bytes()).hexdigest()},indent=2))
+              print("Verified word boundary count:",len(words))
+          asyncio.run(main())
+          PY
+      - uses: actions/upload-artifact@v4
+        with:
+          name: prabhat-smoke
+          path: output/
+          retention-days: 1
