@@ -1,4 +1,4 @@
-name: Netaji archival acquisition
+name: Netaji official records
 on:
   pull_request:
     types: [opened, synchronize, reopened]
@@ -7,16 +7,17 @@ on:
 permissions:
   contents: read
 jobs:
-  archives:
+  records:
     runs-on: ubuntu-24.04
+    timeout-minutes: 4
     steps:
       - run: |
           mkdir -p output
-          curl -fL --retry 2 -A 'Docuseries archival research/1.0' 'https://upload.wikimedia.org/wikipedia/commons/0/04/Matsui_and_Bose.jpg' -o output/singapore.jpg
-          curl -fL --retry 2 -A 'Docuseries archival research/1.0' 'https://upload.wikimedia.org/wikipedia/commons/6/67/Subhas_Chandra_1943_Tokyo.jpg' -o output/tokyo.jpg
+          curl -fL --max-time 40 'https://www.mha.gov.in/sites/default/files/2022-08/jmci-IIa-eng_3%5B1%5D.pdf' -o output/commission.pdf || true
+          curl -fL --max-time 40 'https://upload.wikimedia.org/wikipedia/commons/1/1c/Netaji_Papers_PMO_915-11-C-2-2009-Pol.pdf' -o output/transfer.pdf || true
           file output/*
       - uses: actions/upload-artifact@v4
         with:
-          name: netaji-archives
+          name: netaji-records
           path: output/
           retention-days: 1
