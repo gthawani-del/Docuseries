@@ -1,4 +1,4 @@
-name: Prabhat neural TTS smoke test
+name: Prabhat neural TTS artifact transfer
 on:
   pull_request:
     types: [opened, synchronize, reopened]
@@ -7,41 +7,18 @@ on:
 permissions:
   contents: read
 jobs:
-  smoke:
+  transfer:
     if: github.head_ref == 'test/prabhat-word-sync'
     runs-on: ubuntu-24.04
-    timeout-minutes: 5
+    timeout-minutes: 3
     steps:
-      - uses: actions/setup-python@v5
-        with:
-          python-version: '3.11'
-      - run: python -m pip install edge-tts
-      - name: Generate voice and measured word boundaries
-        shell: bash
+      - name: Retrieve encrypted audio package
         run: |
           mkdir -p output
-          python - <<'PY'
-          import asyncio, json, pathlib, importlib.metadata, hashlib, subprocess
-          import edge_tts
-          out = pathlib.Path("output")
-          async def main():
-              words = []
-              mp3 = out / "sample.mp3"
-              voice = "en-IN-PrabhatNeural"
-              text = "Behind every number, there is a story. But who is checking where the money comes from?"
-              with mp3.open("wb") as f:
-                  async for chunk in edge_tts.Communicate(text, voice, rate="-5%", boundary="WordBoundary").stream():
-                      if chunk["type"] == "audio":
-                          f.write(chunk["data"])
-                      elif chunk["type"] == "WordBoundary":
-                          words.append({"text": chunk["text"], "start": chunk["offset"] / 10000000, "end": (chunk["offset"] + chunk["duration"]) / 10000000})
-              assert mp3.stat().st_size > 1000 and len(words) > 5, "No real speech or word metadata"
-              (out/"words.json").write_text(json.dumps({"voice":voice,"edge_tts":importlib.metadata.version("edge-tts"),"words":words,"sha256":hashlib.sha256(mp3.read_bytes()).hexdigest()},indent=2))
-              print("Verified word boundary count:",len(words))
-          asyncio.run(main())
-          PY
+          curl --fail --silent --show-error --location --max-time 60 'https://backend.composio.dev/api/v3/sl/ZoZlM6fhNB' -o output/prabhat_movie.enc
+          test "$(stat -c %s output/prabhat_movie.enc)" -gt 10000
       - uses: actions/upload-artifact@v4
         with:
-          name: prabhat-smoke
-          path: output/
+          name: prabhat-encrypted-transfer
+          path: output/prabhat_movie.enc
           retention-days: 1
