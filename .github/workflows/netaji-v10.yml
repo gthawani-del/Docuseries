@@ -2,6 +2,7 @@ name: Netaji V10 runtime
 on:
   push:
     branches: [production/netaji-v10]
+  pull_request:
   workflow_dispatch:
 jobs:
   runtime:
