@@ -1,0 +1,17 @@
+name: Netaji V10 runtime
+on:
+  push:
+    branches: [production/netaji-v10]
+  workflow_dispatch:
+jobs:
+  runtime:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: npm install --no-save hyperframes three gsap
+      - run: npx playwright install --with-deps chromium
+      - run: ffmpeg -version
+      - run: npx hyperframes --help
