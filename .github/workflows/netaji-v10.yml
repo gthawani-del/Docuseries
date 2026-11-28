@@ -17,3 +17,19 @@ jobs:
       - run: sudo apt-get update && sudo apt-get install -y ffmpeg
       - run: ffmpeg -version
       - run: npx hyperframes --help
+
+      - name: Retrieve original narration and archives
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          mkdir -p v10/assets
+          for id in 15276542114 15277096254 15277146760; do
+            gh api repos/${{ github.repository }}/actions/artifacts/$id/zip > /tmp/$id.zip
+            unzip -o /tmp/$id.zip -d v10/assets/$id
+          done
+          find v10/assets -type f
+      - uses: actions/upload-artifact@v4
+        with:
+          name: v10-recovered-assets
+          path: v10/assets
+          retention-days: 7
