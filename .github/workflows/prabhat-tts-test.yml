@@ -15,10 +15,10 @@ jobs:
       - name: Retrieve encrypted audio package
         run: |
           mkdir -p output
-          curl --fail --silent --show-error --location --max-time 60 'https://backend.composio.dev/api/v3/sl/OBdGNGvA7X' -o output/ryan.zip
-          test "$(stat -c %s output/ryan.zip)" -gt 10000
+          curl --fail --silent --show-error --location --max-time 60 'https://backend.composio.dev/api/v3/sl/G0SUovP70a' -o output/fullsignal.zip
+          test "$(stat -c %s output/fullsignal.zip)" -gt 10000
       - uses: actions/upload-artifact@v4
         with:
-          name: ryan-voice
-          path: output/ryan.zip
+          name: fullsignal-voice
+          path: output/fullsignal.zip
           retention-days: 1
