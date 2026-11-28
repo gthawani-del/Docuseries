@@ -1,0 +1,2 @@
+import gsap from 'gsap';
+export function evidence(root){const tl=gsap.timeline({paused:true});for(const path of root.querySelectorAll('path.route')){const n=path.getTotalLength();gsap.set(path,{strokeDasharray:n,strokeDashoffset:n});tl.to(path,{strokeDashoffset:0,duration:4,ease:'none'},0)}tl.fromTo(root.querySelectorAll('.evidence'),{opacity:0,y:24},{opacity:1,y:0,stagger:.4,duration:.7},4);return tl}
