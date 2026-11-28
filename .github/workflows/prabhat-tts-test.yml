@@ -15,10 +15,10 @@ jobs:
       - name: Retrieve encrypted audio package
         run: |
           mkdir -p output
-          curl --fail --silent --show-error --location --max-time 60 'https://backend.composio.dev/api/v3/sl/OifP4OUp5E' -o output/signal_pilot_audio.enc
-          test "$(stat -c %s output/signal_pilot_audio.enc)" -gt 10000
+          curl --fail --silent --show-error --location --max-time 60 'https://backend.composio.dev/api/v3/sl/OBdGNGvA7X' -o output/ryan.zip
+          test "$(stat -c %s output/ryan.zip)" -gt 10000
       - uses: actions/upload-artifact@v4
         with:
-          name: signal-pilot-encrypted-audio
-          path: output/signal_pilot_audio.enc
+          name: ryan-voice
+          path: output/ryan.zip
           retention-days: 1
