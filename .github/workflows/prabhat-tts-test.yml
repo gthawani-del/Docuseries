@@ -1,4 +1,4 @@
-name: Netaji Ryan narration
+name: Netaji archival acquisition
 on:
   pull_request:
     types: [opened, synchronize, reopened]
@@ -7,39 +7,16 @@ on:
 permissions:
   contents: read
 jobs:
-  voice:
-    if: github.head_ref == 'test/prabhat-word-sync'
+  archives:
     runs-on: ubuntu-24.04
-    timeout-minutes: 8
     steps:
-      - run: pip install edge-tts==7.3.1
       - run: |
           mkdir -p output
-          python - <<'PY'
-          import asyncio, edge_tts, json, pathlib
-          lines=["Three official investigations. One disappearance. And findings that did not agree.","August nineteen forty-five. The Second World War was drawing to a close. Subhas Chandra Bose was travelling through Asia.","On the eighteenth of August, he reportedly suffered fatal injuries in an aircraft crash in Taihoku.","Five days later, Tokyo announced his death. But the announcement was not the end of the story.","In nineteen fifty-six, an Indian inquiry supported the aircraft crash account. One member dissented. Bose's own brother.","A second inquiry reached a similar conclusion in nineteen seventy-four.","Then, decades later, came a different finding.","In two thousand and five, the Mukherjee Commission concluded that Bose was dead, but disputed the reported crash as the cause of his death.","The Indian government rejected that finding.","Other theories emerged. A possible Soviet connection. A mysterious man known as Gumnami Baba.","Neither established an alternative fate for Bose. The government's stated position remained that he died in the crash of nineteen forty-five.","How did one man's reported death become one of India's most enduring historical mysteries?"]
-          async def main():
-              data=[]
-              for i,t in enumerate(lines):
-                  for attempt in range(3):
-                      try:
-                          words=[]
-                          with open(f'output/v{i}.mp3','wb') as f:
-                              async for e in edge_tts.Communicate(t,'en-GB-RyanNeural',rate='-3%',pitch='-6Hz',boundary='WordBoundary').stream():
-                                  if e['type']=='audio': f.write(e['data'])
-                                  elif e['type']=='WordBoundary': words.append([e['text'],e['offset']/1e7,(e['offset']+e['duration'])/1e7])
-                          assert words and pathlib.Path(f'output/v{i}.mp3').stat().st_size>1000
-                          data.append(words)
-                          print(i,len(words),flush=True)
-                          break
-                      except Exception:
-                          if attempt==2: raise
-                          await asyncio.sleep(3)
-              pathlib.Path('output/words.json').write_text(json.dumps(data))
-          asyncio.run(main())
-          PY
+          curl -fL --retry 2 -A 'Docuseries archival research/1.0' 'https://upload.wikimedia.org/wikipedia/commons/0/04/Matsui_and_Bose.jpg' -o output/singapore.jpg
+          curl -fL --retry 2 -A 'Docuseries archival research/1.0' 'https://upload.wikimedia.org/wikipedia/commons/6/67/Subhas_Chandra_1943_Tokyo.jpg' -o output/tokyo.jpg
+          file output/*
       - uses: actions/upload-artifact@v4
         with:
-          name: netaji-ryan
+          name: netaji-archives
           path: output/
           retention-days: 1
