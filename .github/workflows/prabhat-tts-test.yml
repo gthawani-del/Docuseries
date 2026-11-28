@@ -36,8 +36,7 @@ jobs:
                       elif chunk["type"] == "WordBoundary":
                           words.append({"text": chunk["text"], "start": chunk["offset"] / 10000000, "end": (chunk["offset"] + chunk["duration"]) / 10000000})
               assert mp3.stat().st_size > 1000 and len(words) > 5, "No real speech or word metadata"
-              subprocess.run(["ffmpeg","-v","error","-y","-i",str(mp3),"-ar","24000","-ac","1","-c:a","pcm_s16le",str(out/"sample.wav")], check=True)
-              (out/"words.json").write_text(json.dumps({"voice":voice,"edge_tts":importlib.metadata.version("edge-tts"),"words":words,"sha256":hashlib.sha256((out/"sample.wav").read_bytes()).hexdigest()},indent=2))
+              (out/"words.json").write_text(json.dumps({"voice":voice,"edge_tts":importlib.metadata.version("edge-tts"),"words":words,"sha256":hashlib.sha256(mp3.read_bytes()).hexdigest()},indent=2))
               print("Verified word boundary count:",len(words))
           asyncio.run(main())
           PY
