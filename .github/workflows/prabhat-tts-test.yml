@@ -15,10 +15,10 @@ jobs:
       - name: Retrieve encrypted audio package
         run: |
           mkdir -p output
-          curl --fail --silent --show-error --location --max-time 60 'https://backend.composio.dev/api/v3/sl/ZoZlM6fhNB' -o output/prabhat_movie.enc
-          test "$(stat -c %s output/prabhat_movie.enc)" -gt 10000
+          curl --fail --silent --show-error --location --max-time 60 'https://backend.composio.dev/api/v3/sl/OifP4OUp5E' -o output/signal_pilot_audio.enc
+          test "$(stat -c %s output/signal_pilot_audio.enc)" -gt 10000
       - uses: actions/upload-artifact@v4
         with:
-          name: prabhat-encrypted-transfer
-          path: output/prabhat_movie.enc
+          name: signal-pilot-encrypted-audio
+          path: output/signal_pilot_audio.enc
           retention-days: 1
