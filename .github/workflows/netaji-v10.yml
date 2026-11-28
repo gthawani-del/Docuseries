@@ -14,5 +14,6 @@ jobs:
           node-version: '22'
       - run: npm install --no-save hyperframes three gsap
       - run: npx playwright install --with-deps chromium
+      - run: sudo apt-get update && sudo apt-get install -y ffmpeg
       - run: ffmpeg -version
       - run: npx hyperframes --help
