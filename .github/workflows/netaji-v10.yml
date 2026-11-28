@@ -33,3 +33,19 @@ jobs:
           name: v10-recovered-assets
           path: v10/assets
           retention-days: 7
+
+      - name: Build and render documentary
+        run: |
+          sudo apt-get install -y poppler-utils
+          npm install --no-save hyperframes@0.9.104 three gsap esbuild
+          cd v10
+          python3 build.py
+          ../node_modules/.bin/esbuild main.js --bundle --outfile=bundle.js
+          cp ../node_modules/gsap/dist/gsap.min.js .
+          ../node_modules/.bin/hyperframes render -o netaji-v10.mp4
+          ffprobe -v error -show_format -show_streams netaji-v10.mp4
+      - uses: actions/upload-artifact@v4
+        with:
+          name: netaji-v10-mp4
+          path: v10/netaji-v10.mp4
+          if-no-files-found: error
